@@ -123,15 +123,13 @@ body.modal .parada, body.modal .desliza, body.modal .barra{opacity:0;pointer-eve
 /* escena: canvas + capas que acompañan el movimiento del mouse */
 .escena{position:fixed;inset:0;will-change:transform;transform-origin:0 0}
 .escena canvas{position:absolute;inset:0;width:100%;height:100%}
-#polvo{pointer-events:none}
+#capa{pointer-events:none}
 .pista{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;opacity:0}
 .pista.ver{opacity:1;transition:opacity .5s}
 .pista::before,.pista::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--ambar);box-shadow:0 0 12px rgba(255,181,71,.8)}
 .pista::after{inset:8px;background:none;border:1.5px solid rgba(255,181,71,.7);box-shadow:none;animation:late 1.8s ease-out infinite}
 @keyframes late{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .vineta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(8,6,4,.55) 100%)}
-.grano{position:fixed;inset:0;pointer-events:none;opacity:.045}
-@media (pointer:coarse){ .grano{display:none} }
 .desliza{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 13px/1 var(--texto);letter-spacing:.14em;text-transform:uppercase;color:var(--crema-2);pointer-events:none;transition:opacity .6s}
 .desliza.fuera{opacity:0}
 .desliza i{width:22px;height:34px;border:1.5px solid rgba(243,236,225,.7);border-radius:11px;position:relative}
@@ -158,18 +156,17 @@ body.modal .parada, body.modal .desliza, body.modal .barra{opacity:0;pointer-eve
   .capitulos ol{grid-template-columns:1fr;gap:18px}
   .capitulos li b{font-size:28px;margin-bottom:8px}
 }
-@media (prefers-reduced-motion:reduce){ .parada{transition:none} .carga .luz{animation:none} .grano,.pista::after,.desliza i::after{animation:none} }
+@media (prefers-reduced-motion:reduce){ .parada{transition:none} .carga .luz{animation:none} .pista::after,.desliza i::after{animation:none} }
 @media (max-width:900px){ .parada{bottom:calc(92px + env(safe-area-inset-bottom,0px))} .desliza{bottom:calc(30px + env(safe-area-inset-bottom,0px))} }
 </style>
 </head>
 <body>
 <div class="escena" id="escena">
   <canvas id="lienzo" aria-label="Habitación de noche que se recorre con el scroll: interruptor, escritorio, tele, teléfono, sillón y puerta"></canvas>
-  <canvas id="polvo" aria-hidden="true"></canvas>
+  <canvas id="capa" aria-hidden="true"></canvas>
   <div id="pistas" aria-hidden="true"></div>
 </div>
 <div class="vineta" aria-hidden="true"></div>
-<div class="grano" id="grano" aria-hidden="true"></div>
 <div class="velo" aria-hidden="true"></div>
 
 <a class="logo" href="#" id="logo" aria-label="teskel, volver al inicio">
@@ -231,20 +228,21 @@ body.modal .parada, body.modal .desliza, body.modal .barra{opacity:0;pointer-eve
   <button type="button" class="ya" id="cargaYa" tabindex="-1">Entrar ya</button>
 </div></div>
 
-<script src="assets/hero/zonas.js"></script>
-<script src="assets/hero/indice.js"></script>
-<script src="assets/hero/movil/zonas.js" onerror="0"></script>
-<script src="assets/hero/movil/indice.js" onerror="0"></script>
+<script src="assets/hero/zonas.js?v=20261216"></script>
+<script src="assets/hero/indice.js?v=20261216"></script>
+<script src="assets/hero/movil/zonas.js?v=20261216" onerror="0"></script>
+<script src="assets/hero/movil/indice.js?v=20261216" onerror="0"></script>
 <script>
 /* ---------- datos ---------- */
 const WHATSAPP = "https://wa.me/5493412610641";
 const MAIL = "mailto:teskel.online@gmail.com";
+const INSTAGRAM = "https://www.instagram.com/teskel.online/";
 const sig = ()=> ir(Math.round(objetivo)+1);
 const PARADAS = [
   { nombre:"Inicio",     rotulo:"Inicio",         titulo:"Que funcione, y *bien.*",    lead:"Soluciones con inteligencia artificial: apps que hacen el trabajo pesado, reportes claros y webs a tu medida.",
     acciones:[["boton","Prender la luz",()=>{ resolver(0); }],["enlace","Seguir recorriendo",sig]] },
   { nombre:"Escritorio", rotulo:"01 · Escritorio", titulo:"Los papeles, en orden.",    lead:"Apps que hacen por vos lo aburrido o complejo: facturas, turnos, planillas, seguimientos.",
-    acciones:[["boton","Ordenar los papeles",()=>resolver(1)],["enlace","Seguir recorriendo",sig]] },
+    acciones:[["enlace","Seguir recorriendo",sig]] },
   { nombre:"Tele",       rotulo:"02 · Tele · Tres capítulos", titulo:"Qué hacemos.",    lead:"Apps que trabajan, reportes que cuentan tu negocio y una web que se parezca a vos.", costado:true,
     acciones:[["boton","Ver los capítulos",()=>abrirCapitulos()]] },
   { nombre:"Teléfono",   rotulo:"03 · Teléfono",   titulo:"Nadie queda sin *respuesta.*", lead:"Escribinos por WhatsApp y charlamos qué necesita tu negocio.",
@@ -252,7 +250,7 @@ const PARADAS = [
   { nombre:"Sillón",     rotulo:"04 · Sillón",     titulo:"Tiempo para *vos.*",        lead:"¿Sos más de lo clásico? Mandanos un email y lo charlamos con calma.",
     acciones:[["boton","teskel.online@gmail.com",MAIL],["enlace","Seguir recorriendo",sig]] },
   { nombre:"Puerta",     rotulo:"05 · Puerta",     titulo:"Hablemos.",                 lead:"Contanos qué no está funcionando. Probás dos semanas sin cargo y, si te sirve, seguimos juntos.",
-    acciones:[["boton","Escribinos por WhatsApp",WHATSAPP],["enlace","teskel.online@gmail.com",MAIL]] }
+    acciones:[["boton","Escribinos por WhatsApp",WHATSAPP],["enlace","teskel.online@gmail.com",MAIL],["enlace","Instagram",INSTAGRAM]] }
 ];
 const N = PARADAS.length - 1;
 const MOVIL = innerHeight > innerWidth && !!window.INDICE_MOVIL;   // pantallas verticales usan el render vertical
@@ -260,8 +258,9 @@ const BASE = MOVIL ? "assets/hero/movil/" : "assets/hero/";
 const ZONAS = (MOVIL ? window.ZONAS_MOVIL : window.ZONAS) || {};
 const IDX = MOVIL ? window.INDICE_MOVIL : window.INDICE;
 const TIPO = IDX.tipo || "image/jpeg";            // { porTramo, bloque, archivos:{ "t0_b0": [desde, hasta, ...] } }
-const POR_TRAMO = IDX.porTramo;      // último índice de cada tramo (237 cuadros: 0..236)
+const POR_TRAMO = IDX.porTramo;      // último índice de cada tramo (los cuadros van de 0 a porTramo)
 const BLOQUE = IDX.bloque;
+const VER = IDX.v ? `?v=${IDX.v}` : "";   // cada render nuevo cambia las direcciones: el CDN guarda las imágenes un día
 
 /* ---------- carga: cada tramo viene en bloques (JPEG pegados) ---------- */
 const lienzo = document.getElementById("lienzo"), ctx = lienzo.getContext("2d", { alpha:false });
@@ -271,7 +270,7 @@ const clave = (g)=> g.parada!==undefined ? `p${g.parada}_${g.estado}` : `t${g.tr
 async function bajarBloque(t, b){
   const nombre = `t${t}_b${b}`; if(pedidos.has(nombre)) return pedidos.get(nombre);
   const pr = (async()=>{ try{
-    const buf = await fetch(`${BASE}tramos/${nombre}.${IDX.ext||"jpg"}`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); });
+    const buf = await fetch(`${BASE}tramos/${nombre}.${IDX.ext||"jpg"}${VER}`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); });
     const off = IDX.archivos[nombre];
     for(let j=0;j<off.length-1;j++) blobs.set(`t${t}_${b*BLOQUE+j}`, new Blob([buf.slice(off[j],off[j+1])],{type:TIPO}));
     pedirDibujo = true;
@@ -281,7 +280,7 @@ async function bajarBloque(t, b){
 async function bajar(g){
   const k = clave(g); if(blobs.has(k)) return;
   if(g.parada!==undefined){ if(pedidos.has(k)) return pedidos.get(k);
-    const pr = fetch(`${BASE}paradas/p${g.parada}_${g.estado}.${IDX.ext||"jpg"}`).then(r=>r.blob()).then(b=>{ blobs.set(k,b); }).catch(()=>pedidos.delete(k));
+    const pr = fetch(`${BASE}paradas/p${g.parada}_${g.estado}.${IDX.ext||"jpg"}${VER}`).then(r=>r.blob()).then(b=>{ blobs.set(k,b); }).catch(()=>pedidos.delete(k));
     pedidos.set(k,pr); return pr; }
   return bajarBloque(g.tramo, Math.floor(g.i/BLOQUE));
 }
@@ -296,32 +295,52 @@ async function decodificar(g, esperar=true){
   decodificando.delete(k);
 }
 function cuadroGlobal(pos){ if(pos >= N) return { tramo:N-1, i:POR_TRAMO }; const t=Math.floor(pos); return { tramo:t, i:Math.round((pos-t)*POR_TRAMO) }; }
+/* los cuadros que se van a mostrar de verdad: se simula el resorte de la cámara unos 300 ms hacia adelante.
+   A toda velocidad la cámara salta 4 o 5 cuadros por refresco: decodificar los intermedios era trabajo tirado. */
+function paso(p, v, meta, dt){
+  const a = K*(meta-p) - C*v; v += a*dt; let q = p + v*dt;
+  const falta = meta-p, min = MIN*dt; if(Math.abs(q-p)<min && Math.abs(falta)>1e-6){ const s=Math.sign(falta)*Math.min(Math.abs(falta),min); q=p+s; v=s/dt; }
+  if(Math.abs(meta-q)<1e-6){ q=meta; v=0; } return [q, v];
+}
+function futuros(dt){
+  const out = [], vistos = new Set(), n = Math.min(36, Math.round(0.3/dt));
+  const poner = (p)=>{ const g = cuadroGlobal(Math.max(0,Math.min(N,p))), k = clave(g); if(!vistos.has(k)){ vistos.add(k); out.push(g); } };
+  poner(actual);
+  // quieta en una parada: los primeros cuadros de la salida hacia los dos lados; en movimiento: el camino hasta el objetivo
+  const metas = quieto ? [actual+1, actual-1].filter(m=>m>=0 && m<=N) : [objetivo];
+  for(const meta of metas){ let p = actual, v = vel;
+    for(let s=0; s<(quieto ? 10 : n); s++){ [p,v] = paso(p, v, meta, dt); poner(p); } }
+  return out;
+}
 let tramoPrecargado = -1;
-function precargar(pos){
+function precargar(pos, dt){
   const c = cuadroGlobal(pos);
   if(c.tramo !== tramoPrecargado){ tramoPrecargado = c.tramo;
     (async()=>{ const orden=[c.tramo, c.tramo+1, c.tramo-1].filter(x=>x>=0 && x<N);
       for(const tt of orden){ const nb=Math.ceil((POR_TRAMO+1)/BLOQUE); const desde=tt===c.tramo?Math.floor(c.i/BLOQUE):0;
         for(let s=0;s<nb;s++){ await bajarBloque(tt,(desde+s)%nb); } } })(); }
-  // los cuadros que vienen, en el orden en que se van a necesitar: primero hacia donde va la cámara
-  const dir = vel < -0.01 ? -1 : 1, adelante = TACTIL ? 10 : 14, atras = 4;
-  const orden = [0]; for(let d=1; d<=adelante; d++){ orden.push(d*dir); if(d<=atras) orden.push(-d*dir); }
-  for(const d of orden){ if(decodificando.size >= MAX_DECOD) break;
-    let tt=c.tramo, i=c.i+d; if(i<0 && tt>0){ tt--; i+=POR_TRAMO; } if(i>POR_TRAMO && tt<N-1){ tt++; i-=POR_TRAMO; }
-    if(i>=0 && i<=POR_TRAMO) decodificar({tramo:tt,i}, false); }
+  // los cuadros que vienen, en el orden en que se van a mostrar
+  const vienen = futuros(dt);
+  for(const g of vienen){ if(decodificando.size >= MAX_DECOD) break; decodificar(g, false); }
   // al acercarse a una parada con animación, dejar listos sus primeros cuadros
   if(c.i > POR_TRAMO*0.6){ const cl = CLIPS[c.tramo+1]; if(cl && cl.blobs && decodificando.size < MAX_DECOD) for(let j=0;j<6;j++) clipBitmap(cl, cl.meta ? cl.n-j : j); }
-  // soltar lo que quedó lejos: cada cuadro decodificado ocupa varios MB de memoria
-  const aqui = c.tramo*POR_TRAMO + c.i, lejos = TACTIL ? 16 : 22;
-  for(const [k,bm] of bitmaps){ if(k[0]!=="t") continue; const u=k.indexOf("_");
-    if(Math.abs((+k.slice(1,u))*POR_TRAMO + (+k.slice(u+1)) - aqui) > lejos){ bm.close&&bm.close(); bitmaps.delete(k); } }
+  // soltar lo que no se va a usar: cada cuadro decodificado ocupa varios MB de memoria
+  const usar = new Set(vienen.map(clave)), aqui = c.tramo*POR_TRAMO + c.i, cerca = 8;
+  for(const [k,bm] of bitmaps){ if(k[0]!=="t" || usar.has(k)) continue; const u=k.indexOf("_");
+    if(Math.abs((+k.slice(1,u))*POR_TRAMO + (+k.slice(u+1)) - aqui) > cerca){ bm.close&&bm.close(); bitmaps.delete(k); } }
 }
 
 /* ---------- dibujo ---------- */
-let caja = { x:0, y:0, w:0, h:0 }, pedirDibujo = true;
+let caja = { x:0, y:0, w:0, h:0 }, fuera = { x:0, y:0 }, pedirDibujo = true;
+/* el lienzo es un poco más grande que la ventana (margen para que el mouse mueva la escena) en vez de agrandarlo con CSS:
+   así cada cuadro se escala una sola vez y la escena se mueve de a píxeles enteros, sin volver a suavizarse */
 function medir(){
-  const r = Math.min(devicePixelRatio, TACTIL ? 1.25 : 1.5);
-  lienzo.width = Math.round(innerWidth*r); lienzo.height = Math.round(innerHeight*r);
+  const r = Math.min(devicePixelRatio, TACTIL ? 1.25 : 1.5), m = mouseFino ? 0.015 : 0;
+  fuera = { x:Math.round(innerWidth*m), y:Math.round(innerHeight*m) };
+  const cw = innerWidth + 2*fuera.x, ch = innerHeight + 2*fuera.y;
+  for(const c of [lienzo, capa]) Object.assign(c.style, { width:cw+"px", height:ch+"px", left:-fuera.x+"px", top:-fuera.y+"px" });
+  lienzo.width = Math.round(cw*r); lienzo.height = Math.round(ch*r);
+  ctx.imageSmoothingQuality = "high";
   const s = Math.max(lienzo.width/RW, lienzo.height/RH);
   caja = { w:RW*s, h:RH*s }; caja.x=(lienzo.width-caja.w)/2; caja.y=(lienzo.height-caja.h)/2; pedirDibujo = true;
 }
@@ -331,6 +350,7 @@ function dibujar(bm, alfa=1){ if(!bm) return false; ctx.globalAlpha=alfa; ctx.dr
 /* ---------- estado ---------- */
 const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const resuelta = new Array(N+1).fill(false), mezcla = new Array(N+1).fill(0);
+resuelta[1] = true; mezcla[1] = 1;   // escritorio: los papeles ya están en orden, sin animación
 let objetivo = 0, actual = 0, vel = 0, quieto = true, llegada = { k:-1, t:0 };
 function resolver(k){
   if(CLIPS[k]){ resuelta[k] = true; mover(k, true); return; }
@@ -339,13 +359,13 @@ function resolver(k){
   const paso = (t)=>{ mezcla[k] = Math.min(1,(t-ini)/dur); pedirDibujo = true; if(mezcla[k]<1) requestAnimationFrame(paso); };
   requestAnimationFrame(paso);
 }
-/* ---------- clips: los papeles se ordenan (parada 1) y la puerta se abre o se cierra (parada 5) ---------- */
-const CLIPS = { 0:{ nombre:"luz", pos:0, meta:0, fps:40 }, 1:{ nombre:"papeles", pos:0, meta:0, fps:24 },
+/* ---------- clips: la luz se prende (parada 0), el celular vibra (parada 3) y la puerta se abre o se cierra (parada 5) ---------- */
+const CLIPS = { 0:{ nombre:"luz", pos:0, meta:0, fps:40 },
   3:{ nombre:"telefono", pos:0, meta:0, fps:24, vuelve:true }, 5:{ nombre:"puerta", pos:0, meta:0, fps:24 } };
 for(const k of Object.keys(CLIPS)) if(!IDX.archivos[CLIPS[k].nombre]) delete CLIPS[k];   // clip que no está en este set
 function bajarClip(c){
   if(c.cargado) return c.cargado;
-  c.cargado = (async()=>{ const buf = await fetch(`${BASE}clips/${c.nombre}.${IDX.ext||"jpg"}`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); });
+  c.cargado = (async()=>{ const buf = await fetch(`${BASE}clips/${c.nombre}.${IDX.ext||"jpg"}${VER}`).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); });
     const off = IDX.archivos[c.nombre]; c.blobs = [];
     for(let j=0;j<off.length-1;j++) c.blobs.push(new Blob([buf.slice(off[j],off[j+1])],{type:TIPO}));
     c.n = c.blobs.length-1; c.bm = new Map(); c.dec = new Set(); pedirDibujo = true; })().catch(()=>{ c.cargado = null; });
@@ -437,19 +457,24 @@ addEventListener("keydown",(e)=>{
   else if(k==="Home"){ e.preventDefault(); ir(0); } else if(k==="End"){ e.preventDefault(); ir(N); }
 });
 function aCuadro(e){ const r=lienzo.getBoundingClientRect(), s=lienzo.width/r.width; return { u:((e.clientX-r.left)*s-caja.x)/caja.w, v:((e.clientY-r.top)*s-caja.y)/caja.h }; }
-function zonaEn(e){ if(!quieto) return null; const k=Math.round(actual), {u,v}=aCuadro(e); return (ZONAS[k]||[]).find(z=>u>=z.x0&&u<=z.x1&&v>=z.y0&&v<=z.y1) || null; }
+const puertaAbierta = ()=> !!CLIPS[5] && CLIPS[5].meta===1 && CLIPS[5].pos===1;
+function zonasActivas(k){ return (ZONAS[k]||[]).filter(z => !z.soloAbierta || puertaAbierta()); }   // las polaroids solo se tocan con la puerta abierta
+function zonaEn(e){ if(!quieto) return null; const k=Math.round(actual), {u,v}=aCuadro(e); return zonasActivas(k).find(z=>u>=z.x0&&u<=z.x1&&v>=z.y0&&v<=z.y1) || null; }
 lienzo.addEventListener("pointermove",(e)=>{ if(e.pointerType!=="mouse") return; const z=zonaEn(e); lienzo.style.cursor=z?"pointer":"default";
  });
 lienzo.addEventListener("click",(e)=>{ const z=zonaEn(e); if(!z) return; const k=Math.round(actual);
   ocultarPistas(true);
-  if(z.accion==="puerta"){ mover(5, !CLIPS[5] || CLIPS[5].meta<0.5); return; }
+  if(z.accion==="instagram"){ window.open(INSTAGRAM, "_blank", "noopener"); return; }
+  if(z.accion==="puerta"){ const abrir = !CLIPS[5] || CLIPS[5].meta<0.5; mover(5, abrir);
+    if(abrir){ tocoAlgo = false; quietoDesde = performance.now(); } return; }   // al abrirse, la pista pasa a las polaroids
   if(z.accion==="tele") abrirCapitulos(); else if(z.accion==="whatsapp"){ abrirCelular(); } else resolver(k); });
 
-/* ---------- capas: pistas, celular vivo, polvo, mouse, grano ---------- */
+/* ---------- capas: pistas, celular vivo, mouse ---------- */
 let paradaQuieta = -1, quietoDesde = 0, tocoAlgo = false, ultimoTr = "";
 const escena = document.getElementById("escena"), pistas = document.getElementById("pistas");
-const aPantalla = (u,v)=>{ const r = lienzo.width/innerWidth; return [(caja.x+u*caja.w)/r, (caja.y+v*caja.h)/r]; };
-function zonasConPista(k){ return k===0 ? [] : (ZONAS[k]||[]).filter(z => !(k===1 && CLIPS[1] && CLIPS[1].meta)); }
+const aLienzo = (u,v)=> [caja.x+u*caja.w, caja.y+v*caja.h];
+const aPantalla = (u,v)=>{ const r = lienzo.width/(innerWidth+2*fuera.x), [x,y] = aLienzo(u,v); return [x/r-fuera.x, y/r-fuera.y]; };
+function zonasConPista(k){ return k===0 ? [] : zonasActivas(k).filter(z => !(z.accion==="puerta" && puertaAbierta())); }
 function ocultarPistas(tocado){ if(tocado) tocoAlgo = true; [...pistas.children].forEach(p=>p.classList.remove("ver")); }
 function ubicarPistas(k){
   const zs = zonasConPista(k);
@@ -497,29 +522,16 @@ function iniciarChat(){ clearTimeout(chatTimer); chatMsgs=[]; chatEscribe=false;
   chatTimer=setTimeout(sigue,900); }
 function dibujarChat(ver, dt){
   chatAlfa = ver ? chatAlfa + (1-chatAlfa)*Math.min(1,dt*5) : 0; if(chatAlfa<0.01) return;
-  polvoSucio = true; const r=lienzo.width/innerWidth, P=TEL.map(([u,v])=>aPantalla(u,v).map(n=>n*r)); const [[x0,y0],[x1,y1],,[x3,y3]]=P;
+  capaSucia = true; const [[x0,y0],[x1,y1],,[x3,y3]] = TEL.map(([u,v])=>aLienzo(u,v));
   pctx.save(); pctx.globalAlpha=chatAlfa; pctx.setTransform((x1-x0)/300,(y1-y0)/300,(x3-x0)/560,(y3-y0)/560,x0,y0); pctx.drawImage(chatC,0,0); pctx.restore();
 }
 
-/* polvo: partículas que brillan donde hay luz en la escena */
-const polvo = document.getElementById("polvo"), pctx = polvo.getContext("2d");
-const muestra = document.createElement("canvas"); muestra.width=48; muestra.height=27; const mctx = muestra.getContext("2d",{willReadFrequently:true});
-let luzMapa = null, polvoAlfa = 0;
-const motas = Array.from({length: MOVIL ? 40 : 70}, ()=>({ x:Math.random(), y:Math.random(), r:0.6+Math.random()*1.6, vx:(Math.random()-.5)*0.006, vy:-0.004-Math.random()*0.008, f:Math.random()*6.28 }));
-function leerLuz(){ try{ mctx.drawImage(lienzo,0,0,48,27); const d=mctx.getImageData(0,0,48,27).data; luzMapa=new Float32Array(48*27);
-  for(let i=0;i<luzMapa.length;i++) luzMapa[i]=(0.2126*d[i*4]+0.7152*d[i*4+1]+0.0722*d[i*4+2])/255; }catch{ luzMapa=null; } }
-let polvoSucio = false;
-function dibujarPolvo(dt, activo){
-  if(polvo.width!==lienzo.width){ polvo.width=lienzo.width; polvo.height=lienzo.height; }
-  if(TACTIL) activo = false;   // en celulares no: cuesta más de lo que suma
-  polvoAlfa += ((activo?1:0)-polvoAlfa)*Math.min(1,dt*2);
-  if(polvoSucio){ pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,polvo.width,polvo.height); polvoSucio = false; }
-  if(polvoAlfa<0.01 || !luzMapa) return; polvoSucio = true;
-  const W=polvo.width, H=polvo.height;
-  for(const m of motas){ m.x+=m.vx*dt; m.y+=m.vy*dt; m.f+=dt; if(m.y<-0.02){ m.y=1.02; m.x=Math.random(); } if(m.x<0) m.x+=1; if(m.x>1) m.x-=1;
-    const l = luzMapa[Math.min(26,Math.max(0,(m.y*27)|0))*48 + Math.min(47,Math.max(0,(m.x*48)|0))];
-    const a = polvoAlfa * Math.max(0,l-0.18)*1.6 * (0.6+0.4*Math.sin(m.f*1.7));
-    if(a<0.02) continue; pctx.fillStyle=`rgba(255,226,180,${Math.min(0.55,a)})`; pctx.beginPath(); pctx.arc(m.x*W, m.y*H, m.r*W/1600*1.4, 0, 6.283); pctx.fill(); }
+/* capa transparente sobre la escena, del mismo tamaño que el lienzo: ahí se pega el chat del celular */
+const capa = document.getElementById("capa"), pctx = capa.getContext("2d");
+let capaSucia = false;
+function limpiarCapa(){
+  if(capa.width!==lienzo.width || capa.height!==lienzo.height){ capa.width=lienzo.width; capa.height=lienzo.height; }
+  if(capaSucia){ pctx.setTransform(1,0,0,1,0,0); pctx.clearRect(0,0,capa.width,capa.height); capaSucia = false; }
 }
 
 /* el mouse mueve apenas la escena */
@@ -534,16 +546,15 @@ function extras(t, dt, k){
   if(zoomMeta===1 && zAntes<1 && zoomZ>=1) mostrarChats();
   const ez = zoomZ<.5 ? 4*zoomZ**3 : 1-(-2*zoomZ+2)**3/2;
   const P = TEL.map(([u,v])=>aPantalla(u,v)), cxT=(P[0][0]+P[2][0])/2, cyT=(P[0][1]+P[2][1])/2;
-  const S = (mouseFino?1.03:1)*(1+2.6*ez), ox = ez>0 ? cxT : innerWidth/2, oy = ez>0 ? cyT : innerHeight/2;
+  const S = 1+2.6*ez;
   const pivX = innerWidth/2 + (cxT-innerWidth/2)*Math.min(1,ez*4), pivY = innerHeight/2 + (cyT-innerHeight/2)*Math.min(1,ez*4);
-  const tx = pivX*(1-S) + (innerWidth/2-pivX)*ez - (mouseFino ? px*10*(1-ez) : 0), ty = pivY*(1-S) + (innerHeight/2-pivY)*ez - (mouseFino ? py*6*(1-ez) : 0);
+  let tx = pivX*(1-S) + (innerWidth/2-pivX)*ez - (mouseFino ? px*10*(1-ez) : 0), ty = pivY*(1-S) + (innerHeight/2-pivY)*ez - (mouseFino ? py*6*(1-ez) : 0);
+  if(ez===0){ const d = devicePixelRatio; tx = Math.round(tx*d)/d; ty = Math.round(ty*d)/d; }   // sin zoom: de a píxel entero, nítido
   document.body.classList.toggle("modal", zoomMeta===1 || !wa.hidden);
-  const tr = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${S.toFixed(4)})`;
+  const tr = ez===0 ? `translate3d(${tx}px,${ty}px,0)` : `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${S.toFixed(4)})`;
   if(tr !== ultimoTr){ escena.style.transform = tr; ultimoTr = tr; }
   const clipCorre = CLIPS[k] && CLIPS[k].pos!==CLIPS[k].meta;
-  if(!TACTIL && quieto && !clipCorre && !luzMapa) leerLuz();
-  if(!quieto || clipCorre) luzMapa = null;
-  dibujarPolvo(dt, quieto && !clipCorre && (CLIPS[0] ? CLIPS[0].meta===1 : resuelta[0]));
+  limpiarCapa();
   if(quieto && !tocoAlgo && !clipCorre && performance.now()-quietoDesde > 1200 && capitulos.hidden) ubicarPistas(k); else if(!quieto || clipCorre) ocultarPistas();
   dibujarChat(quieto && k===3 && !(CLIPS[3] && CLIPS[3].pos!==CLIPS[3].meta), dt);
 }
@@ -553,14 +564,10 @@ const desliza = document.getElementById("desliza");
 if(matchMedia("(pointer:coarse)").matches) document.getElementById("deslizaTxt").textContent = "Deslizá para recorrer";
 function ocultarDesliza(){ desliza.classList.add("fuera"); }
 
-/* grano de película */
-(()=>{ const c=document.createElement("canvas"); c.width=c.height=160; const g=c.getContext("2d"), im=g.createImageData(160,160);
-  for(let i=0;i<im.data.length;i+=4){ const v=Math.random()*255; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=255; }
-  g.putImageData(im,0,0); document.getElementById("grano").style.backgroundImage=`url(${c.toDataURL()})`; })();
-
 /* ---------- loop ---------- */
 const K = 30, C = 2*Math.sqrt(K), MIN = 60/POR_TRAMO;
-let t0 = performance.now(), ultimo = "";
+let t0 = performance.now(), ultimo = "", dtMedio = 1/60;
+const avance = document.getElementById("avance"); let avanceTr = "";
 function cuadro(t){
   const dt = Math.min((t-t0)/1000, 1/30); t0 = t;
   if(reducir){ actual = objetivo; vel = 0; }
@@ -570,11 +577,11 @@ function cuadro(t){
   const tope = limiteListo(); if(objetivo > tope) objetivo = tope;
   actual = Math.max(0, Math.min(N, actual));
   quieto = Math.abs(actual-Math.round(actual))<1e-4 && vel===0;
-  precargar(actual);
+  dtMedio += (Math.min(1/30, Math.max(1/240, dt)) - dtMedio)*0.1;   // pantallas de 60, 120 o 144 Hz
+  precargar(actual, dtMedio);
   const k = Math.round(actual);
   if(quieto && k!==paradaQuieta){ paradaQuieta = k; llegar(k); } else if(!quieto && paradaQuieta!==-1){ paradaQuieta = -1; salir(); }
   extras(t, dt, k);
-  if(quieto && k===0 && CLIPS[1] && (CLIPS[1].meta || CLIPS[1].pos)){ CLIPS[1].meta = 0; CLIPS[1].pos = 0; resuelta[1] = false; }
   if(quieto && CLIPS[k]){ dibujarClip(CLIPS[k], k, dt); llegada.k = k; }
   else if(quieto){
     const A=bitmaps.get(`p${k}_antes`), B=bitmaps.get(`p${k}_despues`);
@@ -590,7 +597,7 @@ function cuadro(t){
       if(dibujar(bm)){ ultimo=cd; pedirDibujo=false; } }
   }
   mostrar(k);
-  document.getElementById("avance").style.transform = `scaleX(${actual/N})`;
+  const at = `scaleX(${(actual/N).toFixed(4)})`; if(at!==avanceTr){ avance.style.transform = at; avanceTr = at; }
   requestAnimationFrame(cuadro);
 }
 /* ---------- carga: se baja toda la habitación antes de entrar, para que el primer recorrido no se trabe ---------- */
